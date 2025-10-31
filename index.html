@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shawnx - Professional Digital Asset Exchange</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --primary-blue: #1E40AF;
+      --primary-blue-light: #3B82F6;
+      --primary-purple: #7E22CE;
+      --dark-gray: #111827;
+      --light-gray: #F9FAFB;
+      --border-gray: #D1D5DB;
+      --text-gray: #4B5563;
+      --text-dark: #1F2937;
+      --success-green: #10B981;
+      --danger-red: #EF4444;
+      --warning-yellow: #F59E0B;
+      --gradient-start: #1E40AF;
+      --gradient-end: #7E22CE;
+      --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--light-gray);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    
+    h1 {
+      font-size: 2.25rem;
+    }
+    
+    h2 {
+      font-size: 1.75rem;
+    }
+    
+    h3 {
+      font-size: 1.5rem;
+    }
+    
+    p {
+      margin-bottom: 1rem;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+      color: white;
+      box-shadow: var(--card-shadow);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--primary-blue);
+      border: 1px solid var(--primary-blue);
+    }
+    
+    .btn-outline:hover {
+      background: var(--primary-blue);
+      color: white;
+    }
+    
+    .btn-success {
+      background: var(--success-green);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: var(--danger-red);
+      color: white;
+    }
+    
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+    
+    .btn-lg {
+      padding: 1rem 2rem;
+      font-size: 1.125rem;
+    }
+    
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .card-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-gray);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      background: linear-gradient(to right, #f8fafc, #f1f5f9);
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+    
+    .card-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border-gray);
+      text-align: right;
+    }
+    
+    /* Header */
+    .header {
+      background: white;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border-gray);
+    }
+    
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+    }
+    
+    .logo span {
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-blue);
+    }
+    
+    .balance-badge {
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(30, 64, 175, 0.2);
+    }
+    
+    .currency-selector {
+      background: var(--light-gray);
+      border: 1px solid var(--border-gray);
+      border-radius: 0.5rem;
+      padding: 0.25rem;
+      font-size: 0.875rem;
+    }
+    
+    .currency-option {
+      padding: 0.5rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .currency-option:hover {
+      background: var(--primary-blue);
+      color: white;
+    }
+    
+    .admin-badge {
+      background: linear-gradient(135deg, #EC4899, #8B5CF6);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+      box-shadow: 0 2px 4px rgba(236, 72, 153, 0.2);
+    }
+    
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-gray);
+      margin-bottom: 1.5rem;
+    }
+    
+    .nav-tab {
+      padding: 0.75rem 1.5rem;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+      color: var(--text-gray);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    
+    .nav-tab.active {
+      color: var(--primary-blue);
+      border-color: var(--primary-blue);
+    }
+    
+    .nav-tab:hover {
+      color: var(--primary-blue);
+    }
+    
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary-blue);
+      transition: width 0.2s ease;
+    }
+    
+    .nav-tab:hover::after {
+      width: 100%;
+    }
+    
+    /* Market Chart */
+    .market-chart {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border-gray);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .chart-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.75rem;
+    }
+    
+    .chart-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-gray);
+      margin-bottom: 1rem;
+    }
+    
+    .chart-container {
+      height: 300px;
+      position: relative;
+      background: linear-gradient(to bottom, #f8fafc, #f1f5f9);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      border: 1px solid var(--border-gray);
+    }
+    
+    .chart-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M0,50 L10,52 L20,48 L30,55 L40,53 L50,49 L60,51 L70,54 L80,47 L90,50 L100,52" stroke="%233B82F6" stroke-width="2" fill="none"/></svg>');
+      background-size: 100% 100%;
+      opacity: 0.3;
+    }
+    
+    .chart-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-gray);
+      margin-top: 0.5rem;
+    }
+    
+    /* Asset Cards */
+    .asset-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border-gray);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+      border-left: 4px solid var(--primary-blue);
+    }
+    
+    .asset-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .asset-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    
+    .asset-name {
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 1.125rem;
+    }
+    
+    .asset-symbol {
+      font-size: 0.875rem;
+      color: var(--text-gray);
+      background: var(--light-gray);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      font-weight: 500;
+    }
+    
+    .asset-price {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-dark);
+    }
+    
+    .asset-change {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    .positive {
+      color: var(--success-green);
+    }
+    
+    .negative {
+      color: var(--danger-red);
+    }
+    
+    .trade-button {
+      width: 100%;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1rem;
+    }
+    
+    .trade-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(30, 64, 175, 0.2);
+    }
+    
+    .admin-button {
+      width: 100%;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, #EC4899, #8B5CF6);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 0.5rem;
+      font-size: 1rem;
+    }
+    
+    .admin-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(236, 72, 153, 0.2);
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .action-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border-gray);
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      border-left: 4px solid var(--primary-blue);
+    }
+    
+    .action-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .action-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: white;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 6px rgba(30, 64, 175, 0.2);
+    }
+    
+    .action-title {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+      font-size: 1.125rem;
+    }
+    
+    .action-description {
+      font-size: 0.875rem;
+      color: var(--text-gray);
+      line-height: 1.4;
+    }
+    
+    /* Login Form */
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      padding: 2rem;
+    }
+    
+    .auth-card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      overflow: hidden;
+      border: 1px solid var(--border-gray);
+    }
+    
+    .auth-header {
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+      color: white;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+    }
+    
+    .auth-logo {
+      width: 80px;
+      height: 80px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+    }
+    
+    .auth-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    
+    .auth-subtitle {
+      font-size: 1.125rem;
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+    
+    .auth-body {
+      padding: 2.5rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      display: block;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-gray);
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      background: white;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
+    }
+    
+    .remember-forgot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    
+    .remember input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-blue);
+      cursor: pointer;
+    }
+    
+    .forgot-link {
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+    
+    .error-message {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      border: 1px solid #fca5a5;
+      background-color: #fef2f2;
+    }
+    
+    .auth-footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      font-size: 0.875rem;
+      color: var(--text-gray);
+    }
+    
+    .auth-footer a {
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Admin Panel */
+    .admin-panel {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border-gray);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    
+    .admin-panel h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-gray);
+      padding-bottom: 0.5rem;
+    }
+    
+    .admin-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .admin-control {
+      background: var(--light-gray);
+      border: 1px solid var(--border-gray);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      border-left: 4px solid var(--primary-blue);
+    }
+    
+    .admin-control:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .admin-control .icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #EC4899, #8B5CF6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: white;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 6px rgba(236, 72, 153, 0.2);
+    }
+    
+    .admin-control .label {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+      font-size: 1.125rem;
+    }
+    
+    .admin-control .description {
+      font-size: 0.875rem;
+      color: var(--text-gray);
+      line-height: 1.4;
+    }
+    
+    /* Currency Converter */
+    .currency-converter {
+      background: var(--light-gray);
+      border: 1px solid var(--border-gray);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .conversion-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border-gray);
+    }
+    
+    .conversion-row:last-child {
+      border-bottom: none;
+    }
+    
+    .conversion-value {
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 1.125rem;
+    }
+    
+    .conversion-rate {
+      font-size: 0.875rem;
+      color: var(--text-gray);
+      font-weight: 500;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .nav {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .user-actions {
+        justify-content: flex-end;
+      }
+      
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 0.5rem;
+      }
+      
+      .logo {
+        font-size: 1.25rem;
+      }
+      
+      .auth-card {
+        max-width: 90%;
+      }
+      
+      .auth-title {
+        font-size: 1.5rem;
+      }
+      
+      .auth-subtitle {
+        font-size: 1rem;
+      }
+      
+      .card {
+        border-radius: 0.5rem;
+      }
+      
+      .card-header {
+        padding: 1rem;
+      }
+      
+      .card-body {
+        padding: 1rem;
+      }
+      
+      .card-footer {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Mock authentication state
+    const mockUsers = [
+      { email: 'admin@shawnx.com', password: 'admin123', balance: 500000.00, role: 'admin', currency: 'NGN' },
+      { email: 'user@shawnx.com', password: 'password123', balance: 5000.00, role: 'user', currency: 'NGN' },
+    ];
+
+    // Currency exchange rates (relative to NGN)
+    const currencyRates = {
+      NGN: 1,
+      USD: 1500,
+      EUR: 1700,
+      GBP: 2000,
+      JPY: 13,
+      CAD: 1150,
+      AUD: 1050,
+      CHF: 1600,
+      CNY: 210,
+      INR: 20
+    };
+
+    const App = () => {
+      const [isAuthenticated, setIsAuthenticated] = useState(false);
+      const [currentUser, setCurrentUser] = useState(null);
+      const [showLogin, setShowLogin] = useState(true);
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [signupEmail, setSignupEmail] = useState('');
+      const [signupPassword, setSignupPassword] = useState('');
+      const [confirmPassword, setConfirmPassword] = useState('');
+      const [error, setError] = useState('');
+      const [activeTab, setActiveTab] = useState('home');
+      const [selectedCurrency, setSelectedCurrency] = useState('NGN');
+
+      // Check auth on mount
+      useEffect(() => {
+        const savedAuth = localStorage.getItem('shawnx-auth');
+        if (savedAuth) {
+          const authData = JSON.parse(savedAuth);
+          if (authData.token && Date.now() < authData.expires) {
+            setIsAuthenticated(true);
+            setCurrentUser(authData.user);
+            setSelectedCurrency(authData.user.currency || 'NGN');
+          }
+        }
+      }, []);
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        setError('');
+        
+        const user = mockUsers.find(u => u.email === email && u.password === password);
+        if (user) {
+          const authData = {
+            token: 'mock-jwt-token',
+            user: { 
+              email: user.email, 
+              balance: user.balance,
+              role: user.role,
+              currency: user.currency
+            },
+            expires: Date.now() + 86400000 // 24 hours
+          };
+          
+          localStorage.setItem('shawnx-auth', JSON.stringify(authData));
+          setIsAuthenticated(true);
+          setCurrentUser(authData.user);
+          setSelectedCurrency(authData.user.currency || 'NGN');
+          setShowLogin(false);
+        } else {
+          setError('Invalid email or password');
+        }
+      };
+
+      const handleSignup = (e) => {
+        e.preventDefault();
+        setError('');
+        
+        if (signupPassword !== confirmPassword) {
+          setError('Passwords do not match');
+          return;
+        }
+        
+        if (mockUsers.some(u => u.email === signupEmail)) {
+          setError('Email already registered');
+          return;
+        }
+        
+        // Add new user with default NGN currency
+        mockUsers.push({ 
+          email: signupEmail, 
+          password: signupPassword, 
+          balance: 1000.00,
+          role: 'user',
+          currency: 'NGN'
+        });
+        
+        // Auto-login after signup
+        const authData = {
+          token: 'mock-jwt-token',
+          user: { 
+            email: signupEmail, 
+            balance: 1000.00,
+            role: 'user',
+            currency: 'NGN'
+          },
+          expires: Date.now() + 86400000
+        };
+        
+        localStorage.setItem('shawnx-auth', JSON.stringify(authData));
+        setIsAuthenticated(true);
+        setCurrentUser(authData.user);
+        setSelectedCurrency('NGN');
+        setShowLogin(false);
+      };
+
+      const handleLogout = () => {
+        localStorage.removeItem('shawnx-auth');
+        setIsAuthenticated(false);
+        setCurrentUser(null);
+        setShowLogin(true);
+      };
+
+      // Convert amount from one currency to another
+      const convertCurrency = (amount, fromCurrency, toCurrency) => {
+        const rateFrom = currencyRates[fromCurrency];
+        const rateTo = currencyRates[toCurrency];
+        
+        if (!rateFrom || !rateTo) return amount;
+        
+        return (amount / rateFrom) * rateTo;
+      };
+
+      // Format currency with symbol
+      const formatCurrency = (amount, currency) => {
+        const symbols = {
+          NGN: '₦',
+          USD: '$',
+          EUR: '€',
+          GBP: '£',
+          JPY: '¥',
+          CAD: '$',
+          AUD: '$',
+          CHF: 'Fr',
+          CNY: '¥',
+          INR: '₹'
+        };
+        
+        const symbol = symbols[currency] || currency;
+        return `${symbol}${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      };
+
+      // Get currency symbol
+      const getCurrencySymbol = (currency) => {
+        const symbols = {
+          NGN: '₦',
+          USD: '$',
+          EUR: '€',
+          GBP: '£',
+          JPY: '¥',
+          CAD: '$',
+          AUD: '$',
+          CHF: 'Fr',
+          CNY: '¥',
+          INR: '₹'
+        };
+        
+        return symbols[currency] || currency;
+      };
+
+      // Mock trading data with prices in NGN
+      const assets = [
+        { id: 1, name: 'Bitcoin', symbol: 'BTC', price: 43200.50, change: 2.45, image: 'https://placehold.co/40x40/FF9900/FFFFFF?text=₿' },
+        { id: 2, name: 'Ethereum', symbol: 'ETH', price: 2850.75, change: -1.23, image: 'https://placehold.co/40x40/627eea/FFFFFF?text=Ξ' },
+        { id: 3, name: 'Solana', symbol: 'SOL', price: 98.45, change: 5.67, image: 'https://placehold.co/40x40/9945FF/FFFFFF?text=SOL' },
+        { id: 4, name: 'Cardano', symbol: 'ADA', price: 0.48, change: 1.89, image: 'https://placehold.co/40x40/0033A0/FFFFFF?text=ADA' },
+        { id: 5, name: 'Polkadot', symbol: 'DOT', price: 6.75, change: -0.45, image: 'https://placehold.co/40x40/E6007A/FFFFFF?text=DOT' },
+        { id: 6, name: 'Chainlink', symbol: 'LINK', price: 12.30, change: 3.21, image: 'https://placehold.co/40x40/50C878/FFFFFF?text=LINK' }
+      ];
+
+      const chartData = [
+        { time: '00:00', price: 42500 },
+        { time: '04:00', price: 42800 },
+        { time: '08:00', price: 43100 },
+        { time: '12:00', price: 43400 },
+        { time: '16:00', price: 43200 },
+        { time: '20:00', price: 43600 },
+        { time: '24:00', price: 43200 }
+      ];
+
+      // Trading chart component
+      const TradingChart = () => {
+        const maxValue = Math.max(...chartData.map(d => d.price));
+        const minValue = Math.min(...chartData.map(d => d.price));
+        const range = maxValue - minValue;
+        
+        const getY = (price) => {
+          return 100 - ((price - minValue) / range) * 100;
+        };
+        
+        const points = chartData.map((d, i) => `${(i * 100) / (chartData.length - 1)}%, ${getY(d.price)}%`).join(' ');
+        
+        return (
+          <div className="market-chart">
+            <div className="chart-title">BTC/USD Price</div>
+            <div className="chart-subtitle">Last 24h</div>
+            <div className="chart-container">
+              <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.3"/>
+                    <stop offset="100%" stopColor="#3B82F6" stopOpacity="0"/>
+                  </linearGradient>
+                </defs>
+                <polyline
+                  fill="none"
+                  stroke="#3B82F6"
+                  strokeWidth="2"
+                  points={points}
+                />
+                <polygon
+                  fill="url(#gradient)"
+                  points={`${points} 100%,100% 0%,100%`}
+                />
+              </svg>
+            </div>
+            <div className="chart-labels">
+              <span>{chartData[0].time}</span>
+              <span>{chartData[chartData.length - 1].time}</span>
+            </div>
+          </div>
+        );
+      };
+
+      // Asset card component
+      const AssetCard = ({ asset }) => {
+        const isPositive = asset.change >= 0;
+        
+        // Convert price to selected currency
+        const priceInSelectedCurrency = convertCurrency(asset.price, 'NGN', selectedCurrency);
+        
+        return (
+          <div className="asset-card">
+            <div className="asset-header">
+              <div className="flex items-center space-x-3">
+                <img src={asset.image} alt={asset.name} className="w-10 h-10 rounded-full" />
+                <div>
+                  <div className="asset-name">{asset.name}</div>
+                  <div className="asset-symbol">{asset.symbol}</div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="asset-price">
+                  {formatCurrency(priceInSelectedCurrency, selectedCurrency)}
+                </div>
+                <div className={`asset-change ${isPositive ? 'positive' : 'negative'}`}>
+                  {isPositive ? '+' : ''}{asset.change.toFixed(2)}%
+                </div>
+              </div>
+            </div>
+            <button className="trade-button">Trade Now</button>
+          </div>
+        );
+      };
+
+      // Currency selector component
+      const CurrencySelector = () => {
+        const currencies = ['NGN', 'USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'CNY', 'INR'];
+        
+        return (
+          <div className="currency-selector">
+            <select
+              value={selectedCurrency}
+              onChange={(e) => {
+                const newCurrency = e.target.value;
+                setSelectedCurrency(newCurrency);
+                
+                // Update user in localStorage
+                if (currentUser) {
+                  const authData = {
+                    token: 'mock-jwt-token',
+                    user: { ...currentUser, currency: newCurrency },
+                    expires: Date.now() + 86400000
+                  };
+                  
+                  localStorage.setItem('shawnx-auth', JSON.stringify(authData));
+                  setCurrentUser(authData.user);
+                }
+              }}
+              className="form-control"
+            >
+              {currencies.map(currency => (
+                <option key={currency} value={currency}>
+                  {currency} ({getCurrencySymbol(currency)})
+                </option>
+              ))}
+            </select>
+          </div>
+        );
+      };
+
+      // Login/Register form
+      const AuthForm = () => {
+        return (
+          <div className="auth-container">
+            <div className="auth-card">
+              <div className="auth-header">
+                <div className="auth-logo">SX</div>
+                <div className="auth-title">Shawnx</div>
+                <div className="auth-subtitle">Professional Digital Asset Exchange</div>
+              </div>
+              
+              {error && (
+                <div className="error-message">
+                  {error}
+                </div>
+              )}
+              
+              {showLogin ? (
+                <form onSubmit={handleLogin} className="auth-body">
+                  <div className="form-group">
+                    <label htmlFor="email" className="form-label">Email Address</label>
+                    <input
+                      type="email"
+                      id="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="form-input"
+                      placeholder="Enter your email"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="password" className="form-label">Password</label>
+                    <input
+                      type="password"
+                      id="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="form-input"
+                      placeholder="Enter your password"
+                      required
+                    />
+                  </div>
+                  <div className="remember-forgot">
+                    <div className="remember">
+                      <input type="checkbox" id="remember" />
+                      <label htmlFor="remember">Remember me</label>
+                    </div>
+                    <a href="#" className="forgot-link">Forgot password?</a>
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-lg">Sign In</button>
+                </form>
+              ) : (
+                <form onSubmit={handleSignup} className="auth-body">
+                  <div className="form-group">
+                    <label htmlFor="signup-email" className="form-label">Email Address</label>
+                    <input
+                      type="email"
+                      id="signup-email"
+                      value={signupEmail}
+                      onChange={(e) => setSignupEmail(e.target.value)}
+                      className="form-input"
+                      placeholder="Enter your email"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="signup-password" className="form-label">Password</label>
+                    <input
+                      type="password"
+                      id="signup-password"
+                      value={signupPassword}
+                      onChange={(e) => setSignupPassword(e.target.value)}
+                      className="form-input"
+                      placeholder="Create a password"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="confirm-password" className="form-label">Confirm Password</label>
+                    <input
+                      type="password"
+                      id="confirm-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="form-input"
+                      placeholder="Confirm your password"
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-lg">Create Account</button>
+                </form>
+              )}
+              
+              <div className="auth-footer">
+                {showLogin ? "Don't have an account?" : "Already have an account?"}
+                <a href="#" onClick={() => setShowLogin(!showLogin)}>
+                  {showLogin ? 'Sign up' : 'Sign in'}
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // Main dashboard
+      const Dashboard = () => {
+        return (
+          <div className="min-h-screen bg-gray-50">
+            {/* Header */}
+            <header className="header">
+              <div className="container">
+                <div className="nav">
+                  <div className="logo">
+                    <span>Shawnx</span>
+                  </div>
+                  <div className="user-actions">
+                    <div className="balance-badge">
+                      {formatCurrency(currentUser?.balance || 0, selectedCurrency)}
+                    </div>
+                    {currentUser?.role === 'admin' && (
+                      <span className="admin-badge">Admin</span>
+                    )}
+                    <div className="flex items-center space-x-4">
+                      <CurrencySelector />
+                      <button className="p-2 text-gray-600 hover:text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM9 7H4l5-5v5z" />
+                        </svg>
+                      </button>
+                      <img
+                        src="https://placehold.co/40x40/3B82F6/FFFFFF?text=U"
+                        alt="User"
+                        className="user-avatar"
+                      />
+                      <button
+                        onClick={handleLogout}
+                        className="p-2 text-gray-600 hover:text-red-600"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* Navigation */}
+            <nav className="bg-white border-b border-gray-200">
+              <div className="container">
+                <div className="nav-tabs">
+                  {[
+                    { id: 'home', label: 'Home' },
+                    { id: 'trade', label: 'Trade' },
+                    { id: 'portfolio', label: 'Portfolio' },
+                    { id: 'profile', label: 'Profile' }
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`nav-tab ${activeTab === tab.id ? 'active' : ''}`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </nav>
+
+            {/* Main Content */}
+            <main className="container py-8">
+              {activeTab === 'home' && (
+                <div className="space-y-8">
+                  {/* Welcome Section */}
+                  <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-white shadow-xl">
+                    <h2 className="text-4xl font-bold mb-4">Welcome back, {currentUser?.email.split('@')[0]}!</h2>
+                    <p className="text-blue-100 text-lg mb-6">
+                      Your journey to digital asset investment starts here. Buy, sell, and grow your portfolio with Shawnx.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="bg-white bg-opacity-20 backdrop-blur-sm rounded-xl p-6">
+                        <p className="text-sm text-blue-100 mb-1">Total Balance</p>
+                        <p className="text-3xl font-bold">
+                          {formatCurrency(currentUser?.balance || 0, selectedCurrency)}
+                        </p>
+                      </div>
+                      <div className="bg-white bg-opacity-20 backdrop-blur-sm rounded-xl p-6">
+                        <p className="text-sm text-blue-100 mb-1">Active Trades</p>
+                        <p className="text-3xl font-bold">12</p>
+                      </div>
+                      <div className="bg-white bg-opacity-20 backdrop-blur-sm rounded-xl p-6">
+                        <p className="text-sm text-blue-100 mb-1">Monthly ROI</p>
+                        <p className="text-3xl font-bold text-green-400">+18.5%</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Market Overview */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <TradingChart />
+                    
+                    <div className="space-y-6">
+                      <h3 className="text-2xl font-semibold text-gray-800">Top Performing Assets</h3>
+                      <div className="space-y-4">
+                        {assets.slice(0, 3).map(asset => (
+                          <AssetCard key={asset.id} asset={asset} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                    <h3 className="text-2xl font-semibold text-gray-800 mb-6">Quick Actions</h3>
+                    <div className="quick-actions">
+                      <div className="action-card">
+                        <div className="action-icon">+</div>
+                        <div className="action-title">Buy Assets</div>
+                        <div className="action-description">Purchase digital assets with local currency</div>
+                      </div>
+                      <div className="action-card">
+                        <div className="action-icon">💼</div>
+                        <div className="action-title">Trade Now</div>
+                        <div className="action-description">Execute trades instantly</div>
+                      </div>
+                      <div className="action-card">
+                        <div className="action-icon">💰</div>
+                        <div className="action-title">Deposit Funds</div>
+                        <div className="action-description">Add funds to your account</div>
+                      </div>
+                      <div className="action-card">
+                        <div className="action-icon">📤</div>
+                        <div className="action-title">Withdraw</div>
+                        <div className="action-description">Send funds to your wallet</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Admin Panel (only visible to admins) */}
+                  {currentUser?.role === 'admin' && (
+                    <div className="admin-panel">
+                      <h3>Platform Administration</h3>
+                      <div className="admin-controls">
+                        <div className="admin-control">
+                          <div className="icon">👥</div>
+                          <div className="label">User Management</div>
+                          <div className="description">View and manage all user accounts</div>
+                        </div>
+                        <div className="admin-control">
+                          <div className="icon">📊</div>
+                          <div className="label">Market Data</div>
+                          <div className="description">Update asset prices and market information</div>
+                        </div>
+                        <div className="admin-control">
+                          <div className="icon">💰</div>
+                          <div className="label">Balance Management</div>
+                          <div className="description">Adjust user balances and transactions</div>
+                        </div>
+                        <div className="admin-control">
+                          <div className="icon">🛡️</div>
+                          <div className="label">Security Settings</div>
+                          <div className="description">Configure platform security and permissions</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'trade' && (
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+                  <h2 className="text-3xl font-bold text-gray-800 mb-6">Trade Digital Assets</h2>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="space-y-6">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Select Asset</label>
+                        <select className="form-control">
+                          {assets.map(asset => (
+                            <option key={asset.id} value={asset.symbol}>
+                              {asset.name} ({asset.symbol})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Amount (in {selectedCurrency})</label>
+                        <input
+                          type="number"
+                          className="form-control"
+                          placeholder="Enter amount"
+                        />
+                      </div>
+                      <div className="bg-gray-50 p-4 rounded-lg">
+                        <div className="flex justify-between text-sm text-gray-600 mb-1">
+                          <span>Current Price</span>
+                          <span>{formatCurrency(convertCurrency(43200.50, 'NGN', selectedCurrency), selectedCurrency)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm text-gray-600 mb-1">
+                          <span>Commission (2%)</span>
+                          <span>{formatCurrency(convertCurrency(864.01, 'NGN', selectedCurrency), selectedCurrency)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm font-medium text-gray-800 pt-2 border-t border-gray-200">
+                          <span>Total Cost</span>
+                          <span>{formatCurrency(convertCurrency(44064.51, 'NGN', selectedCurrency), selectedCurrency)}</span>
+                        </div>
+                      </div>
+                      <button className="btn btn-primary btn-lg">Execute Trade</button>
+                    </div>
+                    <div className="bg-gray-50 rounded-lg p-6">
+                      <h3 className="text-xl font-semibold text-gray-800 mb-4">Recent Trades</h3>
+                      <div className="space-y-4">
+                        {[1, 2, 3, 4].map(i => (
+                          <div key={i} className="flex justify-between items-center p-3 bg-white rounded-lg">
+                            <div className="flex items-center space-x-3">
+                              <img src="https://placehold.co/32x32/FF9900/FFFFFF?text=₿" alt="BTC" className="w-8 h-8 rounded-full" />
+                              <div>
+                                <p className="font-medium text-gray-800">BTC/USD</p>
+                                <p className="text-xs text-gray-500">2 hours ago</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-medium text-gray-800">{formatCurrency(convertCurrency(43200.50, 'NGN', selectedCurrency), selectedCurrency)}</p>
+                              <p className="text-xs text-green-600">+2.45%</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'portfolio' && (
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+                  <h2 className="text-3xl font-bold text-gray-800 mb-6">Your Portfolio</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white">
+                      <p className="text-sm opacity-90">Total Value</p>
+                      <p className="text-4xl font-bold mt-2">
+                        {formatCurrency(currentUser?.balance || 0, selectedCurrency)}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white">
+                      <p className="text-sm opacity-90">Assets Held</p>
+                      <p className="text-4xl font-bold mt-2">12</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white">
+                      <p className="text-sm opacity-90">Monthly Return</p>
+                      <p className="text-4xl font-bold mt-2 text-green-400">+18.5%</p>
+                    </div>
+                  </div>
+                  
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200">
+                          <th className="pb-4 text-left font-semibold text-gray-700">Asset</th>
+                          <th className="pb-4 text-right font-semibold text-gray-700">Price</th>
+                          <th className="pb-4 text-right font-semibold text-gray-700">Change</th>
+                          <th className="pb-4 text-right font-semibold text-gray-700">Value</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {assets.map(asset => {
+                          const priceInSelectedCurrency = convertCurrency(asset.price, 'NGN', selectedCurrency);
+                          return (
+                            <tr key={asset.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-150">
+                              <td className="py-4">
+                                <div className="flex items-center space-x-3">
+                                  <img src={asset.image} alt={asset.name} className="w-10 h-10 rounded-full" />
+                                  <div>
+                                    <p className="font-medium text-gray-800">{asset.name}</p>
+                                    <p className="text-xs text-gray-500">{asset.symbol}</p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-4 text-right text-gray-800">
+                                {formatCurrency(priceInSelectedCurrency, selectedCurrency)}
+                              </td>
+                              <td className="py-4 text-right">
+                                <span className={asset.change >= 0 ? 'text-green-600' : 'text-red-600'}>
+                                  {asset.change >= 0 ? '+' : ''}{asset.change.toFixed(2)}%
+                                </span>
+                              </td>
+                              <td className="py-4 text-right font-medium text-gray-800">
+                                {formatCurrency(priceInSelectedCurrency * 10, selectedCurrency)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'profile' && (
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+                  <h2 className="text-3xl font-bold text-gray-800 mb-6">Account Profile</h2>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                      <div className="flex items-center space-x-4 mb-6">
+                        <img
+                          src="https://placehold.co/100x100/3B82F6/FFFFFF?text=U"
+                          alt="User"
+                          className="w-24 h-24 rounded-full"
+                        />
+                        <div>
+                          <h3 className="text-2xl font-semibold text-gray-800">{currentUser?.email.split('@')[0]}</h3>
+                          <p className="text-gray-600">{currentUser?.email}</p>
+                          {currentUser?.role === 'admin' && (
+                            <span className="text-sm text-blue-600 font-medium">Administrator</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                          <input
+                            type="text"
+                            defaultValue="John Doe"
+                            className="form-control"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                          <input
+                            type="tel"
+                            defaultValue="+1 (555) 123-4567"
+                            className="form-control"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                          <textarea
+                            rows={3}
+                            defaultValue="123 Main Street, City, State, ZIP"
+                            className="form-control"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Default Currency</label>
+                          <select
+                            value={currentUser?.currency || 'NGN'}
+                            onChange={(e) => {
+                              const newCurrency = e.target.value;
+                              if (currentUser) {
+                                const authData = {
+                                  token: 'mock-jwt-token',
+                                  user: { ...currentUser, currency: newCurrency },
+                                  expires: Date.now() + 86400000
+                                };
+                                
+                                localStorage.setItem('shawnx-auth', JSON.stringify(authData));
+                                setCurrentUser(authData.user);
+                                setSelectedCurrency(newCurrency);
+                              }
+                            }}
+                            className="form-control"
+                          >
+                            <option value="NGN">NGN (₦)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="JPY">JPY (¥)</option>
+                            <option value="CAD">CAD ($)</option>
+                            <option value="AUD">AUD ($)</option>
+                            <option value="CHF">CHF (Fr)</option>
+                            <option value="CNY">CNY (¥)</option>
+                            <option value="INR">INR (₹)</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="bg-gray-50 rounded-lg p-6">
+                        <h3 className="text-xl font-semibold text-gray-800 mb-4">Security Settings</h3>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <span className="text-gray-700">Two-Factor Authentication</span>
+                            <button className="btn btn-success">Enable</button>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-gray-700">Email Notifications</span>
+                            <button className="btn btn-outline">Manage</button>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-gray-700">API Access</span>
+                            <button className="btn btn-outline">Disable</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-6 bg-red-50 border border-red-200 rounded-lg p-4">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                          </svg>
+                          <span className="font-medium text-red-800">Danger Zone</span>
+                        </div>
+                        <p className="text-sm text-red-700">
+                          Deactivate account permanently. This action cannot be undone.
+                        </p>
+                        <button className="mt-3 text-sm text-red-600 hover:text-red-800 font-medium">
+                          Deactivate Account
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+        );
+      };
+
+      return isAuthenticated ? <Dashboard /> : <AuthForm />;
+    };
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
